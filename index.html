@@ -49,7 +49,7 @@ input[type=number]{background:#181c26;border:1px solid #414658;border-radius:6px
 <div data-zh="先设置列数和行数，再导入透明 PNG。点右图标记手部，点击追踪。切换装备时共用同一条轨迹。">Set grid dimensions before loading a transparent PNG. Click the hand in the right preview and track. Each item shares the same motion.</div>
 <div data-zh="点击缩略图暂停，方向键微调，空格播放。手工修正会锁定该帧。遮挡和旋转可能导致跟错，请逐帧核对。">Pick a frame to pause. Arrow keys nudge and lock the point. Space toggles playback. Inspect turns and occlusion manually.</div>
 <div data-zh="本地运行，不上传素材。最多 64 帧，单帧 8–128 像素。装备最多 8 件，每件不超过 96 × 96。导出按装备顺序纵向拼接。">Local only. Up to 64 cells of 8–128 px per axis. Up to 8 gear images of at most 96 × 96 px. Export stacks one grid per item.</div></footer>
-</main>
+</main><div data-project-links style="display:flex;flex-wrap:wrap;gap:18px;justify-content:center;margin:24px auto;font:13px system-ui"><a style="color:inherit" href="https://github.com/MrEb-Dev/SpriteRack">GitHub ↗</a><a style="color:inherit" href="https://github.com/MrEb-Dev/SpriteRack/releases/latest">Offline ZIP</a><a style="color:inherit" href="https://github.com/MrEb-Dev/SpriteRack/issues/new?template=bug.md">Feedback</a></div>
 <script>
 const $=id=>document.getElementById(id), make=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}, ctx=c=>c.getContext('2d',{willReadFrequently:true});
 let W=48,H=48,frames=[],points=[],base=0,f=0,item=0,playing=true,loaded=false,delay=0,thumbs=[],icons=[],side=96;

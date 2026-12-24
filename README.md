@@ -1,6 +1,8 @@
 # SpriteRack
 
-[简体中文](README.zh-CN.md) · [Launch locally](index.html) · MIT
+**[Try online](https://mreb-dev.github.io/SpriteRack/)** · **[Download offline ZIP](https://github.com/MrEb-Dev/SpriteRack/releases/download/v0.1.0/SpriteRack-v0.1.0.zip)** · **[Report a problem](https://github.com/MrEb-Dev/SpriteRack/issues/new?template=bug.md)**
+
+[简体中文](README.zh-CN.md) · MIT
 
 **Mark one hand. Preview a whole rack of equipment. Export one transparent sprite atlas.**
 

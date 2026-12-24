@@ -1,5 +1,7 @@
 # SpriteRack · 像素换装台
 
+**[在线体验](https://mreb-dev.github.io/SpriteRack/)** · **[下载离线 ZIP](https://github.com/MrEb-Dev/SpriteRack/releases/download/v0.1.0/SpriteRack-v0.1.0.zip)** · **[反馈问题](https://github.com/MrEb-Dev/SpriteRack/issues/new?template=bug.md)**
+
 [English](README.md) · MIT
 
 标一次手部位置，预览多件装备，批量导出透明图集。下载后用现代浏览器打开 `index.html`，无需联网、安装或登录。内置样例全部由本地代码绘制，可点击“下载角色样例”保存原始动画。
