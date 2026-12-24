@@ -1,0 +1,283 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; connect-src 'none'">
+<title>SpriteRack · Pixel equipment studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101117;color:#eff2fa;font:15px/1.65 "Segoe UI","Microsoft YaHei",sans-serif}main{width:min(1070px,93%);margin:26px auto}header,.row,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #333644;padding-bottom:18px}b,strong{font-weight:700}strong{font-size:22px;letter-spacing:-.5px}em{font-style:normal;color:#c2fa81}small,footer{color:#a5a8bb;font-size:13px}h1{font-size:clamp(25px,4vw,39px);letter-spacing:-1px;margin:24px 0 0}p{margin:4px 0 18px;color:#b1b6c8}.tag{color:#bcf47d;font:12px monospace;letter-spacing:2px}button,label.file{font:inherit;background:#252836;border:1px solid #414658;color:inherit;padding:8px 16px;border-radius:9px;cursor:pointer}button:hover,label.file:hover{border-color:#d8edfa}button.on,.cta{background:#c2fa81;color:#162405;border-color:#c2fa81;font-weight:bold}.stage{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:18px 0 14px}.tile{background:radial-gradient(ellipse at 50% 58%,#252d47,transparent 74%),#191c29;border:1px solid #383e54;border-radius:16px;overflow:hidden;position:relative;text-align:center}.tile:last-child{border-color:#678551}.tile b{position:absolute;top:13px;left:16px;font-size:14px;z-index:2}.tile:first-child b{color:#ffaba0}.tile:last-child b{color:#c2fa81}canvas{image-rendering:pixelated;display:block}.tile canvas{margin:0 auto;width:min(100%,325px);aspect-ratio:1;object-fit:contain}.tile span{position:absolute;right:14px;bottom:9px;color:#afb6cc;font:12px monospace}#after{cursor:crosshair}#strip{display:grid;grid-template-columns:repeat(8,1fr);gap:5px;margin:14px 0}#strip button{padding:0;position:relative;overflow:hidden;background:#1a1d29;color:#a6a9be}#strip canvas{width:100%;max-height:96px;object-fit:contain}#strip button.on{border:2px solid #bef878;color:#bef878;background:#263234}#strip i{position:absolute;top:1px;left:6px;font:11px monospace}nav{justify-content:space-between}.tray{border-radius:14px;background:#1b1d27;padding:15px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}.tray button{display:flex;align-items:center;gap:6px;padding:6px 13px}.tray canvas{height:42px;width:42px}.spacer{flex:1}footer{margin-top:14px}input{accent-color:#bcf47d}#status{color:#c2fa81}#play{min-width:95px} @media(max-width:680px){.tile b{position:relative;inset:auto;font-size:12px}.tile span{display:none}.stage{gap:6px}#strip{grid-template-columns:repeat(4,1fr)}.tray{gap:6px}.tray button{font-size:13px;padding:6px}.spacer{display:none}}
+
+main{margin-top:16px}header{padding-bottom:12px}h1{margin-top:12px;font-size:clamp(20px,3vw,32px)}button,label.file{font-size:14px;padding:7px 12px}#strip{grid-template-columns:repeat(auto-fit,minmax(80px,1fr));max-height:226px;overflow:auto}#strip canvas{height:82px}#strip i{font-style:normal;color:#e1e6fa;line-height:18px}#strip button.locked i{color:#ffca82}#strip button{border-width:2px}
+#strip button.on{border-color:#bdf884}#tray{padding:8px;flex:1;gap:6px}#tray button{padding:3px 8px}#tray canvas{object-fit:contain}
+#grip{width:96px;height:96px;cursor:crosshair;border-radius:8px;background:repeating-conic-gradient(#292d3b 0% 25%,#1d202b 0% 50%) 0 0/18px 18px}
+input[type=number]{background:#181c26;border:1px solid #414658;border-radius:6px;padding:7px 2px 7px 8px;width:62px;font:inherit;color:white}
+#rack{display:grid;grid-template-columns:1fr auto minmax(130px,190px);gap:12px;align-items:center}#bar{margin:13px 0;justify-content:space-between}#notice{flex:1;min-width:170px}#bar small{margin-right:5px}
+#before,#after{touch-action:manipulation}#tray button.selected{background:#ccfa90;color:#142309}#strip button{min-width:66px}
+#status{font-size:14px}#remove{color:#ffbcae;font-size:12px;padding:3px 7px}#strip button:only-child{max-width:100px}
+@media(max-width:760px){#rack{grid-template-columns:auto 1fr}#tray{grid-column:1/-1}#strip{grid-template-columns:repeat(4,1fr)}.row{gap:7px}button,label.file{padding:5px 8px;font-size:13px}#play{min-width:0}input[type=range]{width:88px}.tag{display:none}p{font-size:14px}#bar{justify-content:flex-start}}
+</style></head>
+<body><main>
+<header><div class=row><strong><em>✜</em> SpriteRack</strong><span class=tag>OFFLINE · V0.1</span></div>
+<div class=row><button id=lang></button><button id=sample data-zh="下载角色样例">Sample PNG</button><button id=reset data-zh="还原示例">Reset demo</button></div></header>
+<h1 data-zh="一套动作，批量换装。">One animation. <em>Every loadout.</em></h1>
+<div class=row id=bar>
+<label><small data-zh="列">Columns</small><input type=number id=cols min=1 max=64 value=8></label>
+<label><small data-zh="行">Rows</small><input type=number id=rows min=1 max=64 value=1></label>
+<label class=file tabindex=0><span data-zh="导入角色图集">Load sheet</span><input type=file id=file accept="image/png" hidden></label>
+<small id=source></small><div class=spacer></div>
+<label class=file tabindex=0><span data-zh="＋ 导入装备 PNG">＋ Add gear PNG</span><input type=file id=weapon accept="image/png" hidden></label>
+</div>
+<div id=rack>
+<div id=tray class=tray></div>
+<canvas id=grip width=288 height=288></canvas>
+<div><small data-zh="点击装备图设置握柄">Click the gear to set its grip</small><br><small id=coord></small> <button id=remove data-zh="移除">Remove</button></div>
+</div>
+<div class=stage>
+<div class=tile><b data-zh="01　固定握点">01　Fixed grip</b><canvas id=before></canvas><span id=delta></span></div>
+<div class=tile><b data-zh="02　逐帧跟随">02　Tracked grip</b><canvas id=after></canvas><span id=pos></span></div>
+</div>
+<nav>
+<div class=row><button id=play></button><input type=range min=1 max=24 value=7 id=fps aria-label="Frames per second"><small id=rate>7 FPS</small>
+<label><input id=guide type=checkbox checked> <span data-zh="准星">Guides</span></label></div>
+<div class=row>
+<label><input id=lock type=checkbox> <span data-zh="锁帧">Lock frame</span></label>
+<button id=track data-zh="追踪未锁帧">Track unlocked</button>
+<button id=json>JSON</button><button class=cta id=save data-zh="导出装备图集 ↓">Export atlas ↓</button>
+</div></nav>
+<div id=strip></div>
+<div class=row><span id=status role=status></span><div class=spacer></div><small id=out></small></div>
+<footer>
+<div data-zh="先设置列数和行数，再导入透明 PNG。点右图标记手部，点击追踪。切换装备时共用同一条轨迹。">Set grid dimensions before loading a transparent PNG. Click the hand in the right preview and track. Each item shares the same motion.</div>
+<div data-zh="点击缩略图暂停，方向键微调，空格播放。手工修正会锁定该帧。遮挡和旋转可能导致跟错，请逐帧核对。">Pick a frame to pause. Arrow keys nudge and lock the point. Space toggles playback. Inspect turns and occlusion manually.</div>
+<div data-zh="本地运行，不上传素材。最多 64 帧，单帧 8–128 像素。装备最多 8 件，每件不超过 96 × 96。导出按装备顺序纵向拼接。">Local only. Up to 64 cells of 8–128 px per axis. Up to 8 gear images of at most 96 × 96 px. Export stacks one grid per item.</div></footer>
+</main>
+<script>
+const $=id=>document.getElementById(id), make=(w,h=w)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return c}, ctx=c=>c.getContext('2d',{willReadFrequently:true});
+let W=48,H=48,frames=[],points=[],base=0,f=0,item=0,playing=true,loaded=false,delay=0,thumbs=[],icons=[],side=96;
+function box(c){const g=ctx(c);return (x,y,w,h,color)=>{g.fillStyle=color;g.fillRect(x,y,w,h)}}
+function art(c,rows,x,y,palette){const r=box(c);rows.forEach((line,j)=>[...line].forEach((k,i)=>{if(palette[k]) r(x+i,y+j,1,1,palette[k])}))}
+const ink='#0b1020',snow='#ecfff9',gold='#ffbe57',cyan='#64f5f2',lime='#ceff7e',violet='#7262bc';
+function bot(i){
+ const c=make(48),r=box(c),b=[0,-1,-2,-1,0,1,2,1][i],s=[-2,-1,1,2,3,1,-1,-2][i],x=[32,34,35,34,32,30,29,30][i],y=[26,24,21,19,20,23,27,29][i];
+ const p={'#':ink,a:'#3c436e',b:'#6977b6',c:'#a9beed',d:snow,e:'#15bbae',f:cyan,g:gold,h:'#bf603e',i:'#eb7963',j:'#71384e'};
+ for(let z of [-1,1]){let a=18+z*(5+s),t=36+(z*s<0?-1:0);r(a-2,29+b,6,t-26-b,ink);r(a-1,30+b,4,t-29-b,p.a);r(a-3,t,10,5,ink);r(a-2,t,7,3,p.b);r(a-1,t,5,1,p.c)}
+ r(6,22+b,10,11,ink);r(7,23+b,7,8,p.b);r(8,24+b,2,6,p.c);
+ art(c,['...###########...','..#cccddddddcc#..','.#bcaabbbbbbaac#.','#bcaa#######aab##','#baab#efffe#baab#','#baab#eeeee#baab#','.#aab#######baa#.','..#bbcccccccbb#..','..#aaaaaaaaaaa#..','...###########...'],11,24+b,p);
+ r(19,4+b,2,7,ink);r(17,3+b,6,5,ink);r(18,4+b,4,3,gold);r(18,4+b,2,1,snow);
+ art(c,['....##############....','..##ccddddddddddcc##..','.#bccdddddddddddcccc#.','.#bcccbbaaaaaaaabbbc#.','#bcca##############bc#','#bca#aaaaaaaaaaaaaa#ab#','#bca#a##ff###ff####a#ab#','#baa#a##ff###ff####a#ab#','#baa#a##ee###ee####a#ab#','#aba#aaaaaaaaaaaaaa#ab#','.#abb##############ba#.','..#abbbccccccccbbbba#..','...#aaaaaaaaaaaaaaa#...','....###############....'],9,9+b,p);
+ r(10,22+b,19,4,ink);r(11,22+b,17,3,p.i);r(13,24+b,14,1,p.h);r(6,23+b,8,3,p.i);r(3,24+b,6,3,p.h);r(2,25+b,3,2,p.i);
+ for(let k=0;k<=8;k++){let a=Math.round(25+(x-25)*k/8),v=Math.round(28+b+(y-28-b)*k/8);r(a-3,v-3,6,6,ink);r(a-2,v-2,4,4,p.b);r(a-2,v-2,4,1,p.c)}
+ art(c,['..#####..','. #ggggg#. '.replaceAll(' ',''),'#gddgggg#','#gdggggg#','#ggghhhg#','#hhggggh#','#hhhhhhh#','.#######.'],x-4,y-4,p);return c
+}
+function gear(i){const c=make(32),r=box(c);r(14,5,5,26,ink);r(15,6,3,24,'#92543f');r(15,6,1,23,gold);
+ if(i===0){art(c,['.....#.....','....#d#....','...#dfb#...','..#ddfbb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','..#dfebb#..','#.#dfebb#.#','#g#######g#','#ggggdgggg#','.###gfg###.','....###....'],11,0,{'#':ink,g:gold,f:cyan,d:snow,e:'#26cdd8',b:'#4172b4'})}
+ if(i===1){for(let a=7;a>=1;a--){let h=Math.min(5,8-a);r(16-h,8-a,h*2+1,2*a+1,a===7?ink:'#ed8047')}r(12,5,9,8,gold);r(14,3,5,12,gold);r(14,6,5,5,'#fff6a8');r(15,5,2,3,snow);for(let z of [-1,1]){r(15+z*7,9,3,6,ink);r(16+z*7,9,1,5,gold);r(14+z*4,14,5,3,ink);r(15+z*4,14,3,2,gold)}r(13,16,7,3,ink);r(14,16,5,2,gold)}
+ if(i===2){r(5,3,23,12,ink);r(6,4,21,10,violet);r(6,4,21,2,'#b7abff');for(let a of [4,23]){r(a,2,6,14,ink);r(a+1,3,4,12,'#6783d6');r(a+1,3,4,4,cyan);r(a+1,3,3,1,snow)}r(13,5,7,8,ink);r(14,6,5,6,cyan);r(15,7,3,3,snow)}
+ return c}
+const gears=[0,1,2].map(gear);
+function match(seed){
+ let a=ctx(frames[base]).getImageData(0,0,W,H).data;
+ points=frames.map((c,i)=>{if(i===base)return seed.slice();if(locked.has(i))return points[i];const d=ctx(c).getImageData(0,0,W,H).data;let best=Infinity,guess=seed.slice();
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+ let score=((x-seed[0])**2+(y-seed[1])**2)*0.2;
+ for(let v=-3;v<=3&&score<best;v++)for(let u=-3;u<=3;u++){
+ let sx=seed[0]+u,sy=seed[1]+v,tx=x+u,ty=y+v;
+ if(sx<0||sx>=W||sy<0||sy>=H)continue;
+ if(tx<0||tx>=W||ty<0||ty>=H){score+=750;continue}
+ let p=(sy*W+sx)*4,q=(ty*W+tx)*4;
+ for(let j=0;j<4;j++)score+=Math.abs(a[p+j]-d[q+j])}
+ if(score<best){guess=[x,y];best=score}
+ }return guess})
+}
+
+let zh=navigator.language.startsWith("zh"), cols=8, rows=1, rack=[], locked=new Set(), edit=false;
+const t=(en,cn)=>zh?cn:en, notice=(a,b)=>$('status').textContent=t(a,b);
+const clamp=(v,max)=>Math.min(max-1,Math.max(0,v));
+function labels(){
+ document.documentElement.lang=zh?'zh-CN':'en';
+ document.querySelectorAll('[data-zh]').forEach(e=>{
+   if(!e.dataset.en)e.dataset.en=e.innerHTML;
+   e.innerHTML=t(e.dataset.en,e.dataset.zh)
+ });
+ $('lang').textContent=t('中文','English');
+}
+function resize(){
+ // Shared origin across all exported frames, with enough clearance for each grip.
+ let left=Math.max(...rack.map(g=>g.x)), top=Math.max(...rack.map(g=>g.y)),
+ right=Math.max(...rack.map(g=>g.image.width-1-g.x)), bottom=Math.max(...rack.map(g=>g.image.height-1-g.y));
+ return {w:W+left+right,h:H+top+bottom,left,top};
+}
+function paint(c,i,point,g,x,y){
+ const p=ctx(c);p.drawImage(frames[i],x,y);
+ p.drawImage(g.image,x+point[0]-g.x,y+point[1]-g.y);
+}
+function draw(c,i,point,big){
+ const s=c.width, g=ctx(c), a=Math.floor((s-W)/2),b=Math.floor((s-H)/2);
+ g.clearRect(0,0,s,s);
+ if(big){
+   let r=box(c);for(let j=0;j<s;j+=8){r(j,0,1,s,'#ffffff06');r(0,j,s,1,'#ffffff06')}
+   if(!loaded){r(a+6,b+41,29,2,'#0d1220');r(a+10,b+43,20,1,'#16182a')}
+ }
+ paint(c,i,point,rack[item],a,b);
+ if(big&&$('guide').checked){
+   const x=a+point[0], y=b+point[1],r=box(c);
+   for(let z of [-1,1]){r(x+z*6-1,y,3,1,lime);r(x,y+z*6-1,1,3,lime)}
+   r(x,y,1,1,snow)
+ }
+}
+function show(all=true){
+ const active=rack[item],n=frames.length;
+ if(all){
+   let size=Math.max(W,H)+2*Math.max(active.x,active.y,active.image.width-1-active.x,active.image.height-1-active.y,10)+4;
+   for(let c of [$('before'),$('after'),...thumbs])if(c.width!==size)c.width=c.height=size;
+   const g=ctx($('grip')),s=288/Math.max(active.image.width,active.image.height);
+   const a=(288-active.image.width*s)/2,b=(288-active.image.height*s)/2;
+   g.clearRect(0,0,288,288);g.imageSmoothingEnabled=false;
+   g.drawImage(active.image,a,b,active.image.width*s,active.image.height*s);
+   g.beginPath();g.arc(a+(active.x+.5)*s,b+(active.y+.5)*s,13,0,2*Math.PI);
+   g.lineWidth=9;g.strokeStyle=ink;g.stroke();g.lineWidth=5;g.strokeStyle=lime;g.stroke();
+   $('coord').textContent='X '+active.x+'  Y '+active.y;
+   $('remove').disabled=rack.length===1;
+   $('source').textContent=cols+' × '+rows+'  /  '+W+' × '+H+' px';
+   const d=resize();$('out').textContent=(d.w*cols)+' × '+(d.h*rows*rack.length)+' px · '+rack.length+' × '+n+t(' frames',' 帧');
+   thumbs.forEach((c,i)=>{
+     draw(c,i,points[i],false); c.parentNode.classList.toggle('locked',locked.has(i));
+     c.previousSibling.textContent=String(i+1).padStart(2,'0')+(locked.has(i)?' ◆':'')
+   });
+   icons.forEach((e,i)=>e.classList.toggle('selected',item===i));
+ }
+ draw($('before'),f,points[base],true);draw($('after'),f,points[f],true);
+ $('pos').textContent='X '+points[f][0]+'  Y '+points[f][1];
+ $('delta').textContent='Δ '+Math.hypot(points[base][0]-points[f][0],points[base][1]-points[f][1]).toFixed(1)+' px';
+ thumbs.forEach((c,i)=>c.parentNode.classList.toggle('on',i===f));
+ $('play').textContent=playing?t('Ⅱ Pause','Ⅱ 暂停'):t('▶ Play','▶ 播放');
+ $('lock').checked=locked.has(f)
+}
+function buildRack(){
+ $('tray').replaceChildren();icons=rack.map((g,i)=>{
+   const e=document.createElement('button');e.append(g.image,g.name);
+   e.onclick=()=>{item=i;show()};$('tray').append(e);return e
+ })
+}
+function init(){
+ f=base=0;playing=!loaded;locked.clear();
+ points=frames.map(()=>[Math.floor(W/2),Math.floor(H/2)]);
+ if(!loaded)match([32,26]);
+ $('strip').replaceChildren();
+ thumbs=frames.map((frame,i)=>{
+   let e=document.createElement('button'),c=make(96);
+   e.append(document.createElement('i'),c);e.onclick=()=>{playing=false;f=i;show(false)};
+   $('strip').append(e);return c
+ });
+ buildRack();show();
+ if(loaded)notice('Click a hand in the right preview, then track.','请在右图点击手部，再点追踪。');
+ else notice('Sample • One marked frame, seven matched locally.','内置样例 · 标记一帧，其余七帧本地匹配。')
+}
+function demo(){
+ loaded=false;cols=8;rows=1;$('cols').value=cols;$('rows').value=rows;
+ W=H=48;item=0;frames=Array.from({length:8},(_,i)=>bot(i));
+ rack=['Starblade','Amber','Frost'].map((name,i)=>({name,image:gear(i),x:16,y:24}));init()
+}
+$('lang').onclick=()=>{zh=!zh;labels();show();notice('Local session','本地运行')};
+$('reset').onclick=demo;
+$('remove').onclick=()=>{if(rack.length>1){rack.splice(item,1);item=0;buildRack();show()}};
+$('play').onclick=()=>{playing=!playing;show(false)};
+$('guide').onchange=()=>show(false);
+$('fps').oninput=()=>$('rate').textContent=$('fps').value+' FPS';
+$('lock').onchange=()=>{playing=false;if($('lock').checked)locked.add(f);else locked.delete(f);show()};
+$('track').onclick=()=>{
+ playing=false;base=f;match(points[f]);show();
+ notice('Matched from frame '+(f+1)+'. Check the results before exporting.','以第 '+(f+1)+' 帧为参考。导出前请核对结果。')
+};
+function adjust(x,y){
+ playing=false;points[f]=[clamp(x,W),clamp(y,H)];locked.add(f);show();
+ notice('Frame '+(f+1)+' locked. Retracking preserves corrections.','已锁定第 '+(f+1)+' 帧。重算会保留修正。')
+}
+function pick(e,w,h,s){
+ const r=e.currentTarget.getBoundingClientRect();
+ return [Math.floor((e.clientX-r.left)*s/r.width-(s-w)/2),Math.floor((e.clientY-r.top)*s/r.height-(s-h)/2)]
+}
+$('after').onclick=e=>{
+ let s=$('after').width,[x,y]=pick(e,s,s,s);adjust(x-Math.floor((s-W)/2),y-Math.floor((s-H)/2))
+};
+$('grip').onclick=e=>{
+ let g=rack[item],w=g.image.width,h=g.image.height,[x,y]=pick(e,w,h,Math.max(w,h));
+ g.x=clamp(x,w);g.y=clamp(y,h);show()
+};
+document.onkeydown=e=>{
+ if(e.target.tagName==='INPUT'||e.target.tagName==='LABEL')return;
+ let [x,y]=points[f];
+ if(e.code==='Space'&&e.target.tagName!=='BUTTON')$('play').click();
+ else if(e.key.startsWith('Arrow'))adjust(x+(e.key==='ArrowRight')-(e.key==='ArrowLeft'),y+(e.key==='ArrowDown')-(e.key==='ArrowUp'));
+ else return;e.preventDefault()
+};
+document.querySelectorAll('.file').forEach(e=>e.onkeydown=k=>{
+ if(k.key==='Enter'||k.code==='Space'){k.preventDefault();e.querySelector('input').click()}
+});
+
+async function loadImage(e){
+ const file=e.target.files[0];e.target.value='';if(!file)return;
+ const gear=e.target.id==='weapon',nx=+$('cols').value,ny=+$('rows').value;
+ const valid=Number.isInteger(nx)&&Number.isInteger(ny)&&nx>0&&ny>0&&nx*ny<=64;
+ let bitmap;
+ try{
+   if(file.type!=='image/png'||file.size>8000000)throw Error();
+   const header=new DataView(await file.slice(0,24).arrayBuffer());
+   const width=header.getUint32(16),height=header.getUint32(20);
+   if(header.getUint32(0)!==0x89504e47)throw Error();
+   if(gear){
+     if(rack.length>=8||width>96||height>96)throw Error();
+   }else if(!valid||width%nx||height%ny||width/nx>128||height/ny>128||width/nx<8||height/ny<8)throw Error();
+   bitmap=await createImageBitmap(file);
+   if(width!==bitmap.width||height!==bitmap.height)throw Error();
+   if(gear){
+     let image=make(width,height);ctx(image).drawImage(bitmap,0,0);
+     item=rack.length;
+     rack.push({image,x:Math.floor(width/2),y:Math.floor(height/2),name:'Gear '+(item+1)});
+     buildRack();show();notice('Click the gear thumbnail beside the rack to mark its grip.','点击右侧装备图标记握柄。')
+   }else{
+     cols=nx;rows=ny;W=width/nx;H=height/ny;
+     frames=Array.from({length:nx*ny},(_,i)=>{
+       let c=make(W,H);ctx(c).drawImage(bitmap,-(i%nx)*W,-Math.floor(i/nx)*H);return c
+     });
+     loaded=true;init()
+   }
+ }catch{
+   if(gear)notice('Use a PNG up to 96 × 96 px. Maximum 8 items.','请用不超过 96 × 96 的 PNG，最多 8 件。');
+   else notice('Check grid and PNG. Up to 64 cells, 8–128 px per side, 8 MB total.','请核对行列与 PNG。最多 64 帧，每边 8–128 像素，最大 8 MB。')
+ }finally{bitmap?.close()}
+}
+$('file').onchange=$('weapon').onchange=loadImage;
+function send(blob,name){
+ if(!blob){notice('Export failed. Try a smaller grid.','导出失败，请缩小网格。');return}
+ const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();
+ setTimeout(()=>URL.revokeObjectURL(a.href),20000)
+}
+function metadata(){
+ let d=resize();
+ return {version:1,origin:'top left, +x right, +y down, pixels',columns:cols,rowsPerItem:rows,
+ source:[W,H],cell:[d.w,d.h],sourceOffset:[d.left,d.top],fps:+$('fps').value,
+ items:rack.map((g,i)=>({name:g.name,firstRow:i*rows,grip:[g.x,g.y]})),
+ hand:points,locked:[...locked],reference:base}
+}
+$('json').onclick=()=>send(new Blob([JSON.stringify(metadata(),null,2)],{type:'application/json'}),'spriterack.json');
+$('save').onclick=()=>{
+ const d=resize(),w=d.w*cols,h=d.h*rows*rack.length;
+ if(w>16384||h>16384||w*h>24000000){
+   notice('Atlas too large. Remove items or reduce sheet size.','图集过大。请移除部分装备或缩小图集。');return
+ }
+ const c=make(w,h);
+ rack.forEach((g,j)=>frames.forEach((v,i)=>paint(c,i,points[i],g,d.left+(i%cols)*d.w,d.top+(j*rows+Math.floor(i/cols))*d.h)));
+ c.toBlob(b=>send(b,'spriterack.png'))
+};
+$('sample').onclick=()=>{
+ let c=make(384,48);for(let i=0;i<8;i++)ctx(c).drawImage(bot(i),i*48,0);
+ c.toBlob(b=>send(b,'spriterack-sample.png'))
+};
+labels();demo();
+if(matchMedia('(prefers-reduced-motion: reduce)').matches){playing=false;show(false)}
+function loop(now){
+ if(playing&&now-delay>=1000/+$('fps').value){delay=now;f=(f+1)%frames.length;show(false)}
+ requestAnimationFrame(loop)
+}
+requestAnimationFrame(loop)
+</script></body></html>

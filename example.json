@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "origin": "top left, +x right, +y down, pixels",
+  "columns": 8,
+  "rowsPerItem": 1,
+  "source": [
+    48,
+    48
+  ],
+  "cell": [
+    79,
+    79
+  ],
+  "sourceOffset": [
+    16,
+    24
+  ],
+  "fps": 7,
+  "items": [
+    {
+      "name": "Starblade",
+      "firstRow": 0,
+      "grip": [
+        16,
+        24
+      ]
+    },
+    {
+      "name": "Amber",
+      "firstRow": 1,
+      "grip": [
+        16,
+        24
+      ]
+    },
+    {
+      "name": "Frost",
+      "firstRow": 2,
+      "grip": [
+        16,
+        24
+      ]
+    }
+  ],
+  "hand": [
+    [
+      32,
+      26
+    ],
+    [
+      34,
+      24
+    ],
+    [
+      35,
+      21
+    ],
+    [
+      34,
+      19
+    ],
+    [
+      32,
+      20
+    ],
+    [
+      30,
+      23
+    ],
+    [
+      29,
+      27
+    ],
+    [
+      30,
+      29
+    ]
+  ],
+  "locked": [],
+  "reference": 0
+}
